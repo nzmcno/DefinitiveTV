@@ -43,6 +43,11 @@ var Nav = (function () {
       while (s && c < 15) { s = s.nextElementSibling; c++; }
       if (c < 15) p._more();
     }
+    if (p && p._less) {
+      var b = 0, q = el.previousElementSibling;
+      while (q && b < 15) { q = q.previousElementSibling; b++; }
+      if (b < 15) p._less();
+    }
     if (el._onFocus) el._onFocus(el);
   }
   function step(el, fwd) {

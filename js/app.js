@@ -124,11 +124,13 @@
     } else fallback();
     return b;
   }
-  /* lista longa renderizada aos poucos (bom para TVs com milhares de canais) */
-  function lazyList(container, items, makeItem, chunk) {
+  /* lista longa renderizada aos poucos (bom para TVs com milhares de canais).
+   * windowed (só listas de uma coluna): ensure() de um item distante não desenha tudo antes dele.
+   * A lista recomeça no bloco do item, e os anteriores voltam quando o foco chega perto do topo. */
+  function lazyList(container, items, makeItem, chunk, windowed) {
     container.innerHTML = '';
     container.scrollTop = 0; container.scrollLeft = 0;
-    var pos = 0; chunk = chunk || 100;
+    var from = 0, pos = 0; chunk = chunk || 100;
     function more() {
       if (pos >= items.length) return false;
       var frag = document.createDocumentFragment(), end = Math.min(items.length, pos + chunk);
@@ -137,16 +139,38 @@
       pos = end;
       return true;
     }
+    function less() {
+      if (from <= 0) return false;
+      var frag = document.createDocumentFragment(), start = Math.max(0, from - chunk), h0 = container.scrollHeight, t0 = container.scrollTop;
+      for (var i = start; i < from; i++) frag.appendChild(makeItem(items[i], i));
+      container.insertBefore(frag, container.firstChild);
+      from = start;
+      /* o que está na tela não sai do lugar. Valor absoluto: o Chrome novo já compensa sozinho (scroll anchoring), a TV não */
+      container.scrollTop = t0 + container.scrollHeight - h0;
+      return true;
+    }
     container._more = more;
-    /* com o dedo a lista rola sozinha: carrega mais perto do fim */
+    container._less = windowed ? less : null;
+    /* com o dedo a lista rola sozinha: carrega mais perto do fim (ou do topo) */
     if (IS_TOUCH && !container._lzs) {
       container._lzs = true;
       container.addEventListener('scroll', function () {
         if (container._more && container.scrollTop + container.clientHeight > container.scrollHeight - 900) container._more();
+        else if (container._less && container.scrollTop < 900) container._less();
       });
     }
     more();
-    return { ensure: function (idx) { while (pos <= idx && more()) {} return container.children[idx] || null; } };
+    return { ensure: function (idx) {
+      if (!(idx >= 0 && idx < items.length)) return null;
+      if (windowed && (idx < from - chunk || idx >= pos + chunk)) {
+        container.innerHTML = ''; container.scrollTop = 0;
+        from = pos = idx - idx % chunk;
+        more();
+      }
+      while (idx < from && less()) {}
+      while (pos <= idx && more()) {}
+      return container.children[idx - from] || null;
+    } };
   }
 
   var Loading = {
@@ -874,19 +898,26 @@
     reCache.re = alts.length ? new RegExp('^(.*?)[\\s\\-_|:\\[(]+(' + alts.join('|') + ')[\\])]?\\s*(\\d{0,2})\\s*$', 'i') : null;
     return reCache.re;
   }
-  function parseVariant(name) {
-    var re = variantRe(); if (!re) return null;
+  function parseVariant(name, re) {
+    if (re === undefined) re = variantRe();
+    if (!re) return null;
     var n = String(name || '').replace(/[₀-₉¹²³]/g, function (c) { return SUBS[c]; }).trim();
     var m = n.match(re);
     if (!m || !m[1].trim()) return null;
-    return { base: m[1].trim(), word: m[2].toUpperCase().replace(/\s/g, ''), label: m[2].toUpperCase().replace(/\s/g, '') + (m[3] || '') };
+    return { base: m[1].trim(), key: norm(m[1].trim()), word: m[2].toUpperCase().replace(/\s/g, ''), label: m[2].toUpperCase().replace(/\s/g, '') + (m[3] || '') };
+  }
+  /* guarda o resultado no canal: a tela agrupa os mesmos canais várias vezes (contagens, Favoritos, lista).
+   * re = variantRe(), lido uma vez por chamada; muda quando os sufixos mudam e refaz o cálculo. */
+  function variantOf(ch, re) {
+    if (ch._vre !== re) { ch._vre = re; ch._var = parseVariant(ch.name, re); }
+    return ch._var;
   }
   function groupChannels(list) {
-    var map = {}, out = [];
+    var map = {}, out = [], re = variantRe();
     list.forEach(function (ch) {
-      var p = parseVariant(ch.name);
+      var p = variantOf(ch, re);
       if (!p) { out.push(ch); return; }
-      var key = norm(p.base), g = map[key];
+      var key = p.key, g = map[key];
       if (!g) {
         g = { id: 'g_' + ch.id, group: true, num: ch.num, name: p.base, logo: ch.logo, cat: ch.cat, epg: ch.epg, variants: [] };
         map[key] = g; out.push(g);
@@ -936,12 +967,13 @@
 
     /* favoritos: um canal favoritado traz junto as outras resoluções dele */
     function favList() {
-      var ids = Store.favs(pid, 'live'), set = {}, bases = {};
-      ids.forEach(function (id) { set[id] = 1; var ch = d.byId[id]; if (ch && grouping) { var p = parseVariant(ch.name); if (p) bases[norm(p.base)] = 1; } });
+      var ids = Store.favs(pid, 'live'), set = {}, bases = {}, nb = 0, re = grouping ? variantRe() : null;
+      ids.forEach(function (id) { set[id] = 1; var ch = d.byId[id]; if (ch && re) { var p = variantOf(ch, re); if (p) { bases[p.key] = 1; nb++; } } });
+      if (!ids.length) return [];
       var list = d.items.filter(function (ch) {
         if (set[ch.id]) return true;
-        if (!grouping) return false;
-        var p = parseVariant(ch.name); return !!(p && bases[norm(p.base)]);
+        if (!nb) return false;
+        var p = variantOf(ch, re); return !!(p && bases[p.key]);
       });
       return vis(list);
     }
@@ -1004,7 +1036,7 @@
     function showChannels() {
       curList = listFor();
       chTitle.textContent = (params.q ? tr('Busca: "{0}"', params.q) : catLabel(params.cat)) + ' · ' + curList.length;
-      lister = lazyList(chList, curList, channelItem, 120);
+      lister = lazyList(chList, curList, channelItem, 120, true);
       if (!curList.length) chList.innerHTML = '<div class="empty">' + (params.cat === '__fav' && !params.q ? tr('Nenhum favorito ainda.<br>Aperte o botão amarelo (ou F no PC) num canal para favoritar.') : tr('Nenhum canal encontrado')) + '</div>';
     }
     function markPlaying() {

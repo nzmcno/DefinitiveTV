@@ -113,6 +113,23 @@
     }
     return b;
   }
+  /* capas pequenas: o TMDB entrega o mesmo arquivo em vários tamanhos. As listas costumam trazer
+     "original" ou w600 (até 2000×3000, ~24 MB por imagem na memória da TV); numa grade isso derruba
+     o app. size: w342 para capas, w300 para cenas de episódio (tamanhos oficiais do TMDB) */
+  function thumb(url, size) {
+    return String(url || '').replace(/^(https?:\/\/image\.tmdb\.org\/t\/p\/)([^\/]+)\//, function (all, base, cur) {
+      var w = /^w(\d+)$/.exec(cur);
+      return w && +w[1] <= +size.slice(1) ? all : base + size + '/'; /* já pequena: fica como veio */
+    });
+  }
+  /* a TV só libera a memória de uma imagem que saiu da página quando o coletor de lixo do JS passa,
+     e ele não enxerga o peso dela (uma capa grande ocupa dezenas de MB): soltar o src na hora evita
+     que o app caia depois de muita rolagem */
+  function dropImages(el) {
+    var im = el.getElementsByTagName('img');
+    for (var i = 0; i < im.length; i++) { im[i].onerror = null; im[i].removeAttribute('src'); }
+  }
+  function empty(el) { dropImages(el); el.innerHTML = ''; }
   function logoBox(url, name, cls) {
     var b = h('div', (cls || 'ch-logo') + ' logo');
     function fallback() { b.classList.add('nologo'); b.textContent = initials(name); }
@@ -130,7 +147,7 @@
    * chega perto do topo, e os que ficam longe saem. Numa grade, chunk precisa ser múltiplo dos itens por
    * linha, senão as capas trocam de coluna quando um bloco entra ou sai. */
   function lazyList(container, items, makeItem, chunk, windowed) {
-    container.innerHTML = '';
+    empty(container);
     container.scrollTop = 0; container.scrollLeft = 0;
     var from = 0, pos = 0; chunk = chunk || 100;
     var max = chunk * 4;
@@ -141,6 +158,7 @@
       fn();
       container.scrollTop = t0 + container.scrollHeight - h0;
     }
+    function cut(node) { dropImages(node); container.removeChild(node); }
     function more() {
       if (pos >= items.length) return false;
       var frag = document.createDocumentFragment(), end = Math.min(items.length, pos + chunk);
@@ -148,7 +166,7 @@
       container.appendChild(frag);
       pos = end;
       if (windowed && pos - from > max) keep(function () {
-        for (var k = 0; k < chunk; k++) container.removeChild(container.firstChild);
+        for (var k = 0; k < chunk; k++) cut(container.firstChild);
         from += chunk;
       });
       return true;
@@ -163,7 +181,7 @@
       });
       while (pos - from > max) {
         var n = pos % chunk || chunk;
-        for (var k = 0; k < n; k++) container.removeChild(container.lastChild);
+        for (var k = 0; k < n; k++) cut(container.lastChild);
         pos -= n;
       }
       return true;
@@ -182,7 +200,7 @@
     return { ensure: function (idx) {
       if (!(idx >= 0 && idx < items.length)) return null;
       if (windowed && (idx < from - chunk || idx >= pos + chunk)) {
-        container.innerHTML = ''; container.scrollTop = 0;
+        empty(container); container.scrollTop = 0;
         from = pos = idx - idx % chunk;
         more();
       }
@@ -315,7 +333,7 @@
     Player.stop();
     clearTimers();
     S.keyHandler = null; S.playerEvent = null;
-    screenEl.innerHTML = '';
+    empty(screenEl);
     document.documentElement.classList.remove('video-mode');
     Nav.setRoot(screenEl);
     Screens[S.current.name](S.current.params);
@@ -1311,7 +1329,7 @@
     }
     function card(it, i) {
       var c = h('div', 'card focusable');
-      var p = imgBox('poster', it.poster, it.name);
+      var p = imgBox('poster', thumb(it.poster, 'w342'), it.name);
       if (it.rating) p.appendChild(h('span', 'badge-rating', '★ ' + fmtRating(it.rating)));
       if (isFavItem(it)) p.appendChild(h('span', 'badge-fav', '♥'));
       if (it.group) p.appendChild(h('span', 'badge-lang', it.hasDub ? 'DUB · LEG' : 'LEG'));
@@ -1589,7 +1607,7 @@
     function epItem(ep, ei) {
       var si = params.season, pr = prog['ep:' + ep.id];
       var el = h('div', 'ep focusable');
-      el.appendChild(imgBox('ep-thumb', ep.image || '', tr('Episódio {0}', ep.num)));
+      el.appendChild(imgBox('ep-thumb', thumb(ep.image, 'w300'), tr('Episódio {0}', ep.num)));
       el.appendChild(h('div', 'ep-body',
         '<div class="ep-title">' + ep.num + '. ' + esc(ep.title || (tr('Episódio {0}', ep.num))) + '</div>' +
         '<div class="ep-meta">' + esc(ep.duration || '') + (pr && pr.done ? '<span class="ep-done">✓ ' + tr('Assistido') + '</span>' : '') + '</div>' +

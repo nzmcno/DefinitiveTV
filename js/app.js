@@ -125,28 +125,47 @@
     return b;
   }
   /* lista longa renderizada aos poucos (bom para TVs com milhares de canais).
-   * windowed (só listas de uma coluna): ensure() de um item distante não desenha tudo antes dele.
-   * A lista recomeça no bloco do item, e os anteriores voltam quando o foco chega perto do topo. */
+   * windowed: só uma janela de até 4 blocos fica na página, então abrir longe e rolar muito continuam leves.
+   * ensure() de um item distante recomeça a janela no bloco dele; os blocos anteriores voltam quando o foco
+   * chega perto do topo, e os que ficam longe saem. Numa grade, chunk precisa ser múltiplo dos itens por
+   * linha, senão as capas trocam de coluna quando um bloco entra ou sai. */
   function lazyList(container, items, makeItem, chunk, windowed) {
     container.innerHTML = '';
     container.scrollTop = 0; container.scrollLeft = 0;
     var from = 0, pos = 0; chunk = chunk || 100;
+    var max = chunk * 4;
+    /* muda o que está acima da tela sem mexer no que se vê. Valor absoluto: o Chrome novo já
+       compensa sozinho (scroll anchoring), a TV não */
+    function keep(fn) {
+      var h0 = container.scrollHeight, t0 = container.scrollTop;
+      fn();
+      container.scrollTop = t0 + container.scrollHeight - h0;
+    }
     function more() {
       if (pos >= items.length) return false;
       var frag = document.createDocumentFragment(), end = Math.min(items.length, pos + chunk);
       for (var i = pos; i < end; i++) frag.appendChild(makeItem(items[i], i));
       container.appendChild(frag);
       pos = end;
+      if (windowed && pos - from > max) keep(function () {
+        for (var k = 0; k < chunk; k++) container.removeChild(container.firstChild);
+        from += chunk;
+      });
       return true;
     }
     function less() {
       if (from <= 0) return false;
-      var frag = document.createDocumentFragment(), start = Math.max(0, from - chunk), h0 = container.scrollHeight, t0 = container.scrollTop;
-      for (var i = start; i < from; i++) frag.appendChild(makeItem(items[i], i));
-      container.insertBefore(frag, container.firstChild);
-      from = start;
-      /* o que está na tela não sai do lugar. Valor absoluto: o Chrome novo já compensa sozinho (scroll anchoring), a TV não */
-      container.scrollTop = t0 + container.scrollHeight - h0;
+      keep(function () {
+        var frag = document.createDocumentFragment(), start = from - chunk;
+        for (var i = start; i < from; i++) frag.appendChild(makeItem(items[i], i));
+        container.insertBefore(frag, container.firstChild);
+        from = start;
+      });
+      while (pos - from > max) {
+        var n = pos % chunk || chunk;
+        for (var k = 0; k < n; k++) container.removeChild(container.lastChild);
+        pos -= n;
+      }
       return true;
     }
     container._more = more;
@@ -1234,6 +1253,13 @@
     var kind = params.kind, d = S.cache[kind], pid = S.profile.id;
     var grouping = Store.settings().groupLang !== false;
     function shape(l) { return grouping ? groupLang(l) : l; }
+    /* agrupar Dublado/Legendado em centenas de milhares de títulos leva segundos na TV, e esta tela é
+       refeita a cada volta dos detalhes: o resultado fica na própria lista até ela mudar (filtros criam listas novas) */
+    function shaped(list) {
+      var key = (grouping ? 'g' : '') + (S.unlocked ? 'u' : '');
+      if (list._shk !== key) { list._shk = key; list._shv = shape(vis(list)); }
+      return list._shv;
+    }
     header(LABEL[kind]);
     var prog = Store.progress(pid);
     function favList() { return vis(Store.favs(pid, kind).map(function (id) { return d.byId[id]; }).filter(Boolean)); }
@@ -1251,11 +1277,11 @@
     function catLabel(id) { for (var i = 0; i < cats.length; i++) if (cats[i].id === id) return cats[i].name; return ''; }
 
     var catUI = catColumn(cats, params, function (c) {
-      if (c.id === '__all') return shape(vis(d.items)).length;
+      if (c.id === '__all') return shaped(d.items).length;
       if (c.id === '__fav') return shape(favList()).length;
       if (c.id === '__cont') return contList().length;
       if (c.id === '__new') return '';
-      return shape(vis(d.byCat[c.id] || [])).length;
+      return d.byCat[c.id] ? shaped(d.byCat[c.id]).length : 0;
     }, selectCat, function () { return grid.querySelector('.focusable'); }, kind);
 
     var area = h('div', 'grid-area');
@@ -1276,11 +1302,11 @@
     function listFor() {
       if (params.q) { var q = norm(params.q); return shape(vis(d.items).filter(function (x) { return norm(x.name).indexOf(q) >= 0; })); }
       switch (params.cat) {
-        case '__all': return shape(vis(d.items));
-        case '__new': return shape(vis(d.recent));
+        case '__all': return shaped(d.items);
+        case '__new': return shaped(d.recent);
         case '__fav': return shape(favList());
         case '__cont': return contList();
-        default: return shape(vis(d.byCat[params.cat] || []));
+        default: return d.byCat[params.cat] ? shaped(d.byCat[params.cat]) : [];
       }
     }
     function card(it, i) {
@@ -1307,7 +1333,7 @@
     function showItems() {
       curList = listFor();
       gTitle.textContent = (params.q ? tr('Busca: "{0}"', params.q) : catLabel(params.cat)) + ' · ' + curList.length;
-      lister = lazyList(grid, curList, card, 56);
+      lister = lazyList(grid, curList, card, 42, true); /* 42: 7 capas por linha (6 se a barra de rolagem ocupar espaço) */
       if (!curList.length) {
         var msg = params.cat === '__fav' && !params.q ? tr('Nenhum favorito ainda.<br>Aperte o botão amarelo (ou F no PC) numa capa para favoritar.')
           : params.cat === '__cont' && !params.q ? tr('Nada em andamento por aqui.') : tr('Nada encontrado');

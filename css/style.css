@@ -577,6 +577,32 @@ html.theme-light .sub-tv { box-shadow: 0 0 0 6px #fff, 0 20px 50px rgba(20,40,80
 .list.editing .citem.cat-hidden .cname { text-decoration: line-through; }
 .list.editing .citem.cat-hidden.focused { opacity: .85; }
 .col-cats.editing { box-shadow: 0 0 0 3px #f5a623, 0 10px 30px rgba(245,166,35,.25); }
+
+/* ---------- gerenciar categorias ---------- */
+.cat-manage { display: flex; align-items: center; flex-shrink: 0; height: 64px; margin: 0 4px 8px; padding: 0 18px; border-radius: 12px; background: rgba(255,255,255,.06); color: #9db1cc; font-size: 23px; }
+.cat-manage svg { width: 30px; height: 30px; margin-right: 14px; }
+.cat-manage .cm-label { overflow: hidden; line-height: 1.15; max-height: 2.3em; }
+.cat-manage.focused { background: linear-gradient(90deg, #1673d4, #2ea8ff); color: #fff; }
+.col-cats.editing .cat-manage { display: none; }
+.cm-side { left: 40px; width: 520px; padding: 14px 10px; }
+.cm-main { left: 580px; width: 1300px; padding: 14px 10px; }
+.cm-count { flex-shrink: 0; font-size: 23px; color: #9db1cc; padding: 14px 14px 22px; }
+.cm-btns .btn { display: flex; justify-content: center; overflow: hidden; margin: 0 4px 14px; padding: 0 20px; }
+.cm-btns .cm-save { margin-top: 24px; }
+.cm-item .cm-chk { width: 34px; height: 34px; flex: none; margin-right: 18px; border-radius: 8px; box-shadow: inset 0 0 0 3px rgba(255,255,255,.35); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; color: transparent; }
+.cm-item.on .cm-chk { background: #32d074; box-shadow: none; color: #fff; }
+.cm-item.focused .cm-chk { box-shadow: inset 0 0 0 3px #fff; }
+.cm-item.on.focused .cm-chk { background: #fff; color: #2ea8ff; }
+.cm-item .cname { opacity: .6; }
+.cm-item.on .cname, .cm-item.focused .cname { opacity: 1; }
+.key.green { background: #32d074; min-width: 30px; padding: 0; }
+html.theme-light .cat-manage { background: rgba(20,40,80,.06); color: #4d6180; }
+html.theme-light .cat-manage.focused { background: linear-gradient(90deg, #1673d4, #2ea8ff); color: #fff; }
+html.theme-light .cm-count { color: #4d6180; }
+html.theme-light .cm-item .cm-chk { box-shadow: inset 0 0 0 3px rgba(20,40,80,.35); }
+html.theme-light .cm-item.on .cm-chk { box-shadow: none; }
+html.theme-light .cm-item.focused .cm-chk { box-shadow: inset 0 0 0 3px #fff; }
+html.theme-light .key.green { background: #32d074; color: #fff; }
 .pui-tb-item.pui-tb-fmt { font-size: 24px; font-weight: 800; letter-spacing: 1px; min-width: 96px; justify-content: center; }
 
 /* ---------- backup ---------- */

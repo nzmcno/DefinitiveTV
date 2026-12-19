@@ -32,6 +32,7 @@
 
 **Organize**
 - Reorder and hide categories with the red button
+- Manage categories: search, select all or only the filtered ones, and save on one screen
 - Parental control with PIN
 - 15 interface languages, light and dark themes
 - Text size (Small, Normal, Large, Extra large) and font choice (Default, Inter, Nunito, Atkinson Hyperlegible)
@@ -66,7 +67,7 @@ The remote works like on the Samsung TV: arrows, OK, Back, colored buttons (red 
 
 ## Try it on a PC
 
-Open `index.html` in Google Chrome and choose **Demo mode**. Keyboard: arrows, Enter = OK, Esc = Back, R = red, F = yellow, PageUp/PageDown = CH+/CH−.
+Open `index.html` in Google Chrome and choose **Demo mode**. Keyboard: arrows, Enter = OK, Esc = Back, R = red, F = yellow, G = green, PageUp/PageDown = CH+/CH−.
 To test a real list on a PC, Chrome's CORS protection must be turned off in a separate test profile (see `LEIA-ME.md`). This is not needed on the TV.
 
 ## Build

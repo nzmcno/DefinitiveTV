@@ -95,6 +95,9 @@ html.txt-s .about-qlabel { font-size: 23px; }
 html.txt-s .lang-item { font-size: 29px; }
 html.txt-s .pui-bubble { font-size: 29px; }
 html.txt-s .lang-grid-4 .lang-item { font-size: 25px; }
+html.txt-s .cat-manage { font-size: 21px; }
+html.txt-s .cm-count { font-size: 21px; }
+html.txt-s .cm-item .cm-chk { font-size: 22px; }
 html.txt-s .pui-tb-item.pui-tb-fmt { font-size: 22px; }
 html.txt-s .backup-lead { font-size: 27px; }
 html.txt-s .chk-item { font-size: 27px; }
@@ -196,6 +199,9 @@ html.txt-l .about-qlabel { font-size: 30px; }
 html.txt-l .lang-item { font-size: 37px; }
 html.txt-l .pui-bubble { font-size: 37px; }
 html.txt-l .lang-grid-4 .lang-item { font-size: 32px; }
+html.txt-l .cat-manage { font-size: 26px; }
+html.txt-l .cm-count { font-size: 26px; }
+html.txt-l .cm-item .cm-chk { font-size: 28px; }
 html.txt-l .pui-tb-item.pui-tb-fmt { font-size: 28px; }
 html.txt-l .backup-lead { font-size: 34px; }
 html.txt-l .chk-item { font-size: 34px; }
@@ -297,6 +303,9 @@ html.txt-xl .about-qlabel { font-size: 34px; }
 html.txt-xl .lang-item { font-size: 42px; }
 html.txt-xl .pui-bubble { font-size: 42px; }
 html.txt-xl .lang-grid-4 .lang-item { font-size: 36px; }
+html.txt-xl .cat-manage { font-size: 30px; }
+html.txt-xl .cm-count { font-size: 30px; }
+html.txt-xl .cm-item .cm-chk { font-size: 31px; }
 html.txt-xl .pui-tb-item.pui-tb-fmt { font-size: 31px; }
 html.txt-xl .backup-lead { font-size: 39px; }
 html.txt-xl .chk-item { font-size: 39px; }

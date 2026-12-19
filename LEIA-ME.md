@@ -15,6 +15,7 @@ Este é um player para listas **Xtream Codes** e **M3U**. Ele tem TV ao vivo com
 | Enter | OK | Abrir / assistir |
 | Esc ou Backspace | Voltar | Voltar |
 | F | Botão amarelo | Favoritar |
+| G | Botão verde | Salvar em Gerenciar categorias |
 | PageUp / PageDown | CH+ / CH− | Trocar canal |
 | 0 a 9 | Números | Ir para o canal |
 | Espaço | Play/Pause | Pausar filme |
@@ -209,6 +210,17 @@ Em TV ao vivo, Filmes e Séries, com o foco numa categoria da coluna da esquerda
 - **🔴** ou **Voltar** concluem. As ocultas somem da coluna.
 
 Ordem e categorias ocultas ficam salvas por lista e por tipo. Para desfazer tudo: **Configurações → Ordem das categorias → Restaurar ordem original** (também mostra as ocultas).
+
+## Gerenciar categorias
+
+No alto da coluna das categorias (▲ a partir da primeira) fica o botão **Gerenciar categorias**. Ele abre uma tela para escolher de uma vez quais categorias aparecem, útil em listas com centenas delas:
+
+- **OK** numa categoria marca ou desmarca (✓ = aparece).
+- **Selecionar todas / Desmarcar todas** valem para todas as categorias.
+- Com algo na busca, os botões viram **Selecionar filtradas / Desmarcar filtradas** e valem só para as categorias encontradas. O que já estava marcado continua marcado: dá para buscar "sport", selecionar, buscar "news", selecionar de novo e salvar tudo junto.
+- **Salvar** fica fixo no painel da esquerda (◀ a partir da lista) e no **🟢 verde** (**G** no PC), sem precisar descer a lista. **Voltar** com alterações pergunta se quer salvar.
+
+É o mesmo "ocultar" do botão vermelho: as desmarcadas somem da coluna, e **Restaurar ordem original** mostra todas de novo.
 
 ## Reconexão automática
 

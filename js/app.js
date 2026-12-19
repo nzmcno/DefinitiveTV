@@ -20,6 +20,7 @@
     plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
     usb: '<svg viewBox="0 0 24 24"><rect x="7" y="9" width="10" height="13" rx="2"/><path d="M9 9V3h6v6M10.5 5.5h0M13.5 5.5h0"/></svg>',
     search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+    checklist: '<svg viewBox="0 0 24 24"><path d="M10 6h11M10 12h11M10 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>',
     play: '<svg viewBox="0 0 24 24" class="fill"><path d="M7 4l13 8-13 8z"/></svg>',
     pause: '<svg viewBox="0 0 24 24" class="fill"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
     heart: '<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
@@ -355,16 +356,24 @@
   function catColumn(cats, params, countFn, onSelect, focusTarget, kind) {
     var col = h('div', 'col col-cats panel');
     var list = h('div', 'list scroll'); list.setAttribute('data-zone', 'list');
+    /* "Gerenciar categorias": escolher de uma vez quais categorias aparecem (com busca) */
+    if (kind) {
+      var mg = h('div', 'cat-manage focusable', ICON.checklist + '<span class="cm-label">' + tr('Gerenciar categorias') + '</span>');
+      mg._onEnter = function () { openManager(); };
+      col.appendChild(mg);
+    }
     col.appendChild(list);
     var activeEl = null, mv = null, editing = false;
     var hidden = kind ? (Store.get(catHiddenKey(kind), []) || []) : [];
     if (kind) cats = applyCatOrder(cats, kind);
     /* categoria aberta foi ocultada: abre a primeira visível */
-    if (hidden.indexOf(params.cat) >= 0) for (var ci = 0; ci < cats.length; ci++) if (hidden.indexOf(cats[ci].id) < 0) { params.cat = cats[ci].id; break; }
+    if (hidden.indexOf(params.cat) >= 0) for (var ci = 0; ci < cats.length; ci++) if (hidden.indexOf(cats[ci].id) < 0) { params.cat = cats[ci].id; delete params.idx; break; }
     cats.forEach(function (c) {
-      var locked = c.locked && !S.unlocked;
-      var el = h('div', 'citem focusable' + (locked ? ' locked' : '') + (hidden.indexOf(c.id) >= 0 ? ' cat-hidden' : ''), '<span class="chid">' + ICON.eyeOff + '</span><span class="cname">' + esc(c.name) + '</span>' + (locked ? '<span class="clock-ico">' + ICON.lock + '</span>' : '<span class="ccount">' + countFn(c) + '</span>'));
+      var locked = c.locked && !S.unlocked, n = locked ? '' : countFn(c);
+      var el = h('div', 'citem focusable' + (locked ? ' locked' : '') + (hidden.indexOf(c.id) >= 0 ? ' cat-hidden' : ''), '<span class="chid">' + ICON.eyeOff + '</span><span class="cname">' + esc(c.name) + '</span>' + (locked ? '<span class="clock-ico">' + ICON.lock + '</span>' : '<span class="ccount">' + n + '</span>'));
       el._cat = c.id;
+      /* categorias da lista (as especiais, como Todos e Favoritos, começam com "__") */
+      if (String(c.id).indexOf('__') !== 0) el._info = { id: c.id, name: c.name, locked: locked, count: n };
       if (c.id === params.cat) { el.classList.add('active'); activeEl = el; }
       el._onFocus = function () { if (mv || editing) return; if (locked) { cancel('cat'); return; } later('cat', function () { onSelect(c.id); }, 350); };
       el._onEnter = function () {
@@ -383,6 +392,16 @@
       list.appendChild(el);
     });
     list._last = activeEl;
+    /* abre "Gerenciar categorias" com as categorias da lista, na ordem da coluna */
+    function openManager() {
+      cancel('cat');
+      var items = [], others = 0;
+      Array.prototype.forEach.call(list.children, function (e) {
+        if (e._info) items.push(e._info);
+        else if (!e.classList.contains('cat-hidden')) others++; /* Todos, Favoritos… visíveis */
+      });
+      go('cats', { kind: kind, cats: items, others: others });
+    }
     /* 🔴 modo de edição: OK pega/solta (▲▼ movem), amarelo oculta/mostra, 🔴/Voltar concluem */
     function idxOf(el) { return Array.prototype.indexOf.call(list.children, el); }
     function saveOrder() { Store.set(catOrderKey(kind), Array.prototype.map.call(list.children, function (e) { return e._cat; })); }
@@ -1289,6 +1308,103 @@
     if (params.idx !== undefined && curList.length) target = lister.ensure(Math.min(params.idx, curList.length - 1));
     if (catUI.activeEl()) Nav.scrollTo(catUI.activeEl());
     Nav.focus(target || grid.querySelector('.focusable') || catUI.activeEl());
+  };
+
+  /* =========================================================
+   * TELA: Gerenciar categorias (quais aparecem na coluna da esquerda)
+   * A busca só filtra o que se vê: "Selecionar filtradas" soma à seleção que já existe,
+   * então dá para buscar "sport", marcar, buscar "news", marcar e salvar tudo junto.
+   * Salvar fica sempre à mão: no painel fixo da esquerda (◀ da lista), no verde ou ao voltar.
+   * ========================================================= */
+  Screens.cats = function (params) {
+    var kind = params.kind, cats = params.cats, key = catHiddenKey(kind);
+    var saved = Store.get(key, []) || [], was = {};
+    saved.forEach(function (id) { was[id] = 1; });
+    function shown(id) { return !was[id]; }
+    /* o rascunho fica nos params: sobrevive a um render() (ex.: voltar para o app) */
+    var sel = params.sel;
+    if (!sel) { sel = params.sel = {}; cats.forEach(function (c) { sel[c.id] = shown(c.id); }); }
+    header(tr('Gerenciar categorias'), LABEL[kind]);
+
+    var side = h('div', 'col cm-side panel');
+    var search = makeSearch(tr('Buscar categoria...'), params.q, function (q) { if (q === (params.q || '')) return; params.q = q; showList(); });
+    var count = h('div', 'cm-count');
+    var btns = h('div', 'cm-btns'); btns.setAttribute('data-zone', 'list');
+    var bAll = h('div', 'btn focusable'), bNone = h('div', 'btn focusable'), bSave = h('div', 'btn btn-primary cm-save focusable', esc(tr('Salvar')));
+    bAll._onEnter = function () { setFiltered(true); };
+    bNone._onEnter = function () { setFiltered(false); };
+    bSave._onEnter = function () { save(); };
+    btns.appendChild(bAll); btns.appendChild(bNone); btns.appendChild(bSave);
+    side.appendChild(search.row); side.appendChild(count); side.appendChild(btns);
+
+    var main = h('div', 'col cm-main panel');
+    var title = h('div', 'col-title');
+    var list = h('div', 'list scroll'); list.setAttribute('data-zone', 'list');
+    main.appendChild(title); main.appendChild(list);
+    screenEl.appendChild(side); screenEl.appendChild(main);
+    hints([['ok', 'OK', tr('Marcar / desmarcar')], ['green', '', tr('Salvar')], ['back', '↩', tr('Voltar')]]);
+
+    var cur = [];
+    function filtered() {
+      if (!params.q) return cats;
+      var q = norm(params.q);
+      return cats.filter(function (c) { return norm(c.name).indexOf(q) >= 0; });
+    }
+    function row(c) {
+      var el = h('div', 'citem cm-item focusable' + (sel[c.id] ? ' on' : ''), '<span class="cm-chk">✓</span><span class="cname">' + esc(c.name) + '</span>' +
+        (c.locked ? '<span class="clock-ico">' + ICON.lock + '</span>' : '<span class="ccount">' + c.count + '</span>'));
+      el._c = c;
+      el._onEnter = function () { sel[c.id] = !sel[c.id]; el.classList.toggle('on', sel[c.id]); paint(); };
+      return el;
+    }
+    function paint() {
+      var n = 0;
+      cats.forEach(function (c) { if (sel[c.id]) n++; });
+      count.textContent = tr('Selecionadas: {0} / {1}', n, cats.length);
+      bAll.textContent = params.q ? tr('Selecionar filtradas') : tr('Selecionar todas');
+      bNone.textContent = params.q ? tr('Desmarcar filtradas') : tr('Desmarcar todas');
+    }
+    function showList() {
+      cur = filtered();
+      title.textContent = (params.q ? tr('Busca: "{0}"', params.q) : tr('Categorias')) + ' · ' + cur.length;
+      lazyList(list, cur, row, 100);
+      if (!cur.length) list.innerHTML = '<div class="empty">' + tr('Nada encontrado') + '</div>';
+      paint();
+    }
+    /* vale só para o que a busca mostra; o resto da seleção não muda */
+    function setFiltered(on) {
+      /* digitou e apertou antes da busca rodar (ela espera 600 ms): aplica a busca agora */
+      var q = search.input.value.trim();
+      if (q !== (params.q || '')) { params.q = q; showList(); }
+      cur.forEach(function (c) { sel[c.id] = on; });
+      for (var i = 0; i < list.children.length; i++) if (list.children[i]._c) list.children[i].classList.toggle('on', on);
+      paint();
+    }
+    function dirty() {
+      for (var i = 0; i < cats.length; i++) if (sel[cats[i].id] !== shown(cats[i].id)) return true;
+      return false;
+    }
+    function save() {
+      var mine = {}, next = [], any = false;
+      cats.forEach(function (c) { mine[c.id] = 1; if (sel[c.id]) any = true; else next.push(c.id); });
+      if (!any && !params.others) { toast(tr('Pelo menos uma categoria precisa ficar visível'), 2000); return; }
+      /* o que não aparece aqui continua como estava (ex.: Favoritos ocultado no botão vermelho) */
+      saved.forEach(function (id) { if (!mine[id]) next.push(id); });
+      Store.set(key, next);
+      toast(tr('Categorias salvas'), 1500);
+      back();
+    }
+    S.keyHandler = function (k) {
+      if (k === 'green') { save(); return true; }
+      if (k === 'back' && dirty()) {
+        Dialog.open(tr('Salvar alterações?'), '', [{ label: tr('Salvar'), action: save }, { label: tr('Não salvar'), action: back }, { label: tr('Cancelar') }]);
+        return true;
+      }
+      return false;
+    };
+
+    showList();
+    Nav.focus(search.input);
   };
 
   /* =========================================================
@@ -2728,7 +2844,7 @@
     10009: 'back', 8: 'back', 27: 'back',
     427: 'chup', 428: 'chdown', 33: 'chup', 34: 'chdown',
     415: 'play', 19: 'pause', 10252: 'playpause', 32: 'playpause', 413: 'stop', 417: 'ff', 412: 'rw',
-    403: 'red', 404: 'green', 405: 'yellow', 406: 'blue', 70: 'yellow', 82: 'red',
+    403: 'red', 404: 'green', 405: 'yellow', 406: 'blue', 70: 'yellow', 82: 'red', 71: 'green',
     179: 'playpause', 178: 'stop', 250: 'play'
   };
   /* controles do Android TV: alguns botões só chegam com o nome da tecla */

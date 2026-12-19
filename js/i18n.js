@@ -388,7 +388,19 @@ var I18N = (function () {
     "Ao abrir um canal agrupado, começa nessa resolução. Se o canal não tiver, abre a primeira da lista.",
     "Velocidade",
     "Velocidade: {0}",
-    "Velocidade não suportada neste vídeo"
+    "Velocidade não suportada neste vídeo",
+    "Gerenciar categorias",
+    "Buscar categoria...",
+    "Selecionadas: {0} / {1}",
+    "Selecionar todas",
+    "Desmarcar todas",
+    "Selecionar filtradas",
+    "Desmarcar filtradas",
+    "Categorias",
+    "Marcar / desmarcar",
+    "Salvar alterações?",
+    "Não salvar",
+    "Categorias salvas"
   ];
   var DATA = {}; 
   DATA.en = [
@@ -778,7 +790,19 @@ var I18N = (function () {
     "When opening a grouped channel, start at this resolution. If the channel doesn't have it, the first one in the list opens.",
     "Speed",
     "Speed: {0}",
-    "Speed not supported for this video"
+    "Speed not supported for this video",
+    "Manage categories",
+    "Search categories...",
+    "Selected: {0} / {1}",
+    "Select all",
+    "Deselect all",
+    "Select filtered",
+    "Deselect filtered",
+    "Categories",
+    "Check / uncheck",
+    "Save changes?",
+    "Don't save",
+    "Categories saved"
   ];
   DATA.es = [
     "TV en vivo",
@@ -1167,7 +1191,19 @@ var I18N = (function () {
     "Al abrir un canal agrupado, empieza en esta resolución. Si el canal no la tiene, se abre la primera de la lista.",
     "Velocidad",
     "Velocidad: {0}",
-    "Velocidad no compatible con este video"
+    "Velocidad no compatible con este video",
+    "Gestionar categorías",
+    "Buscar categoría...",
+    "Seleccionadas: {0} / {1}",
+    "Seleccionar todas",
+    "Desmarcar todas",
+    "Seleccionar filtradas",
+    "Desmarcar filtradas",
+    "Categorías",
+    "Marcar / desmarcar",
+    "¿Guardar los cambios?",
+    "No guardar",
+    "Categorías guardadas"
   ];
   DATA.fr = [
     "TV en direct",
@@ -1556,7 +1592,19 @@ var I18N = (function () {
     "À l'ouverture d'une chaîne groupée, elle démarre dans cette résolution. Si la chaîne ne l'a pas, la première de la liste s'ouvre.",
     "Vitesse",
     "Vitesse : {0}",
-    "Vitesse non prise en charge pour cette vidéo"
+    "Vitesse non prise en charge pour cette vidéo",
+    "Gérer les catégories",
+    "Rechercher une catégorie...",
+    "Sélectionnées : {0} / {1}",
+    "Tout sélectionner",
+    "Tout désélectionner",
+    "Sélectionner les résultats",
+    "Désélectionner les résultats",
+    "Catégories",
+    "Cocher / décocher",
+    "Enregistrer les modifications ?",
+    "Ne pas enregistrer",
+    "Catégories enregistrées"
   ];
   DATA.de = [
     "Live-TV",
@@ -1945,7 +1993,19 @@ var I18N = (function () {
     "Beim Öffnen eines gruppierten Senders wird diese Auflösung verwendet. Hat der Sender sie nicht, wird die erste in der Liste geöffnet.",
     "Geschwindigkeit",
     "Geschwindigkeit: {0}",
-    "Geschwindigkeit wird bei diesem Video nicht unterstützt"
+    "Geschwindigkeit wird bei diesem Video nicht unterstützt",
+    "Kategorien verwalten",
+    "Kategorie suchen...",
+    "Ausgewählt: {0} / {1}",
+    "Alle auswählen",
+    "Alle abwählen",
+    "Treffer auswählen",
+    "Treffer abwählen",
+    "Kategorien",
+    "An- / abwählen",
+    "Änderungen speichern?",
+    "Nicht speichern",
+    "Kategorien gespeichert"
   ];
   DATA.it = [
     "TV in diretta",
@@ -2334,7 +2394,19 @@ var I18N = (function () {
     "Aprendo un canale raggruppato, parte da questa risoluzione. Se il canale non ce l'ha, si apre la prima della lista.",
     "Velocità",
     "Velocità: {0}",
-    "Velocità non supportata per questo video"
+    "Velocità non supportata per questo video",
+    "Gestisci categorie",
+    "Cerca categoria...",
+    "Selezionate: {0} / {1}",
+    "Seleziona tutte",
+    "Deseleziona tutte",
+    "Seleziona risultati",
+    "Deseleziona risultati",
+    "Categorie",
+    "Seleziona / deseleziona",
+    "Salvare le modifiche?",
+    "Non salvare",
+    "Categorie salvate"
   ];
   DATA.ru = [
     "ТВ онлайн",
@@ -2723,7 +2795,19 @@ var I18N = (function () {
     "При открытии сгруппированного канала используется это разрешение. Если у канала его нет, открывается первое в списке.",
     "Скорость",
     "Скорость: {0}",
-    "Скорость не поддерживается для этого видео"
+    "Скорость не поддерживается для этого видео",
+    "Управление категориями",
+    "Поиск категории...",
+    "Выбрано: {0} / {1}",
+    "Выбрать все",
+    "Снять все",
+    "Выбрать найденные",
+    "Снять найденные",
+    "Категории",
+    "Отметить / снять",
+    "Сохранить изменения?",
+    "Не сохранять",
+    "Категории сохранены"
   ];
   DATA.zh = [
     "电视直播",
@@ -3112,7 +3196,19 @@ var I18N = (function () {
     "打开合并的频道时，从此分辨率开始。如果频道没有该分辨率，则打开列表中的第一个。",
     "播放速度",
     "播放速度：{0}",
-    "此视频不支持该播放速度"
+    "此视频不支持该播放速度",
+    "管理分类",
+    "搜索分类...",
+    "已选：{0} / {1}",
+    "全选",
+    "全部取消",
+    "选择搜索结果",
+    "取消搜索结果",
+    "分类",
+    "勾选 / 取消",
+    "保存更改？",
+    "不保存",
+    "分类已保存"
   ];
   DATA.ja = [
     "ライブTV",
@@ -3501,7 +3597,19 @@ var I18N = (function () {
     "グループ化されたチャンネルを開くとき、この解像度で始めます。チャンネルにない場合はリストの最初のものが開きます。",
     "再生速度",
     "再生速度：{0}",
-    "この動画ではこの再生速度に対応していません"
+    "この動画ではこの再生速度に対応していません",
+    "カテゴリを管理",
+    "カテゴリを検索...",
+    "選択中：{0} / {1}",
+    "すべて選択",
+    "すべて解除",
+    "検索結果を選択",
+    "検索結果を解除",
+    "カテゴリ",
+    "選択 / 解除",
+    "変更を保存しますか？",
+    "保存しない",
+    "カテゴリを保存しました"
   ];
   DATA.ko = [
     "실시간 TV",
@@ -3890,7 +3998,19 @@ var I18N = (function () {
     "묶인 채널을 열 때 이 해상도로 시작합니다. 채널에 없으면 목록의 첫 번째가 열립니다.",
     "재생 속도",
     "재생 속도: {0}",
-    "이 동영상에서는 이 재생 속도를 지원하지 않습니다"
+    "이 동영상에서는 이 재생 속도를 지원하지 않습니다",
+    "카테고리 관리",
+    "카테고리 검색...",
+    "선택됨: {0} / {1}",
+    "모두 선택",
+    "모두 해제",
+    "검색 결과 선택",
+    "검색 결과 해제",
+    "카테고리",
+    "선택 / 해제",
+    "변경 사항을 저장할까요?",
+    "저장 안 함",
+    "카테고리를 저장했습니다"
   ];
   DATA.ar = [
     "البث المباشر",
@@ -4279,7 +4399,19 @@ var I18N = (function () {
     "عند فتح قناة مجمّعة، تبدأ بهذه الدقة. إذا لم تكن متوفرة في القناة، تُفتح الأولى في القائمة.",
     "سرعة التشغيل",
     "سرعة التشغيل: {0}",
-    "سرعة التشغيل هذه غير مدعومة لهذا الفيديو"
+    "سرعة التشغيل هذه غير مدعومة لهذا الفيديو",
+    "إدارة الفئات",
+    "ابحث عن فئة...",
+    "المحدد: {0} / {1}",
+    "تحديد الكل",
+    "إلغاء تحديد الكل",
+    "تحديد النتائج",
+    "إلغاء تحديد النتائج",
+    "الفئات",
+    "تحديد / إلغاء التحديد",
+    "حفظ التغييرات؟",
+    "عدم الحفظ",
+    "تم حفظ الفئات"
   ];
   DATA.hi = [
     "लाइव टीवी",
@@ -4668,7 +4800,19 @@ var I18N = (function () {
     "समूहित चैनल खोलते समय यही रिज़ॉल्यूशन शुरू होता है। अगर चैनल में यह नहीं है, तो सूची का पहला खुलता है।",
     "प्लेबैक स्पीड",
     "प्लेबैक स्पीड: {0}",
-    "इस वीडियो के लिए यह प्लेबैक स्पीड समर्थित नहीं है"
+    "इस वीडियो के लिए यह प्लेबैक स्पीड समर्थित नहीं है",
+    "श्रेणियाँ प्रबंधित करें",
+    "श्रेणी खोजें...",
+    "चुनी गईं: {0} / {1}",
+    "सभी चुनें",
+    "सभी हटाएँ",
+    "खोज के नतीजे चुनें",
+    "खोज के नतीजे हटाएँ",
+    "श्रेणियाँ",
+    "चुनें / हटाएँ",
+    "बदलाव सेव करें?",
+    "सेव न करें",
+    "श्रेणियाँ सेव हो गईं"
   ];
   DATA.bn = [
     "লাইভ টিভি",
@@ -5057,7 +5201,19 @@ var I18N = (function () {
     "গ্রুপ করা চ্যানেল খুললে এই রেজোলিউশনে শুরু হয়। চ্যানেলে না থাকলে তালিকার প্রথমটি খোলে।",
     "প্লেব্যাক গতি",
     "প্লেব্যাক গতি: {0}",
-    "এই ভিডিওতে এই প্লেব্যাক গতি সমর্থিত নয়"
+    "এই ভিডিওতে এই প্লেব্যাক গতি সমর্থিত নয়",
+    "ক্যাটাগরি পরিচালনা",
+    "ক্যাটাগরি খুঁজুন...",
+    "নির্বাচিত: {0} / {1}",
+    "সব নির্বাচন",
+    "সব বাদ দিন",
+    "ফলাফল নির্বাচন",
+    "ফলাফল বাদ দিন",
+    "ক্যাটাগরি",
+    "নির্বাচন / বাদ",
+    "পরিবর্তন সেভ করবেন?",
+    "সেভ করবেন না",
+    "ক্যাটাগরি সেভ হয়েছে"
   ];
   DATA.id = [
     "TV Langsung",
@@ -5446,7 +5602,19 @@ var I18N = (function () {
     "Saat membuka saluran yang digabung, dimulai dengan resolusi ini. Jika saluran tidak memilikinya, yang pertama di daftar dibuka.",
     "Kecepatan",
     "Kecepatan: {0}",
-    "Kecepatan tidak didukung untuk video ini"
+    "Kecepatan tidak didukung untuk video ini",
+    "Kelola kategori",
+    "Cari kategori...",
+    "Dipilih: {0} / {1}",
+    "Pilih semua",
+    "Batalkan semua",
+    "Pilih hasil pencarian",
+    "Batalkan hasil pencarian",
+    "Kategori",
+    "Centang / hapus centang",
+    "Simpan perubahan?",
+    "Jangan simpan",
+    "Kategori disimpan"
   ];
   DATA.tr = [
     "Canlı TV",
@@ -5835,7 +6003,19 @@ var I18N = (function () {
     "Gruplanmış bir kanal açıldığında bu çözünürlükle başlar. Kanalda yoksa listedeki ilki açılır.",
     "Hız",
     "Hız: {0}",
-    "Bu videoda bu hız desteklenmiyor"
+    "Bu videoda bu hız desteklenmiyor",
+    "Kategorileri yönet",
+    "Kategori ara...",
+    "Seçili: {0} / {1}",
+    "Tümünü seç",
+    "Tümünü kaldır",
+    "Filtrelenenleri seç",
+    "Filtrelenenleri kaldır",
+    "Kategoriler",
+    "İşaretle / kaldır",
+    "Değişiklikler kaydedilsin mi?",
+    "Kaydetme",
+    "Kategoriler kaydedildi"
   ];
 
   function supported(c) { if (c === 'pt') return true; for (var i = 1; i < LANGS.length; i++) if (LANGS[i][0] === c) return true; return false; }

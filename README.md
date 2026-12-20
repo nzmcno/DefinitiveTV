@@ -27,6 +27,8 @@
 - YouTube-style time bar that speeds up the longer you hold the arrow
 - Audio track and subtitle menus, aspect ratio, resolution variants
 - Playback speed for movies and series (1x to 5x)
+- Quality menu (Auto / 1080p / 720p… with kbps) for HLS/DASH streams with several bitrates
+- Switch to another copy of the same movie in the list (e.g. "8K - Title" → "EN - Title") without leaving the player
 - Subtitles with custom size, color, outline, background and position, with a live 16:9 preview
 - Preferred audio and subtitle languages
 

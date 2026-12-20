@@ -76,6 +76,8 @@ public class DtvPlayerPlugin extends Plugin {
     private float cropPct = 0f;
     private final List<Tracks.Group> audioGroups = new ArrayList<>();
     private final List<Tracks.Group> textGroups = new ArrayList<>();
+    /* versões de qualidade do vídeo (HLS/DASH): todas ficam num grupo só */
+    private Tracks.Group videoGroup = null;
 
     private final Runnable ticker = new Runnable() {
         @Override
@@ -148,6 +150,7 @@ public class DtvPlayerPlugin extends Plugin {
             firstReady = false;
             audioGroups.clear();
             textGroups.clear();
+            videoGroup = null;
 
             DefaultLoadControl.Builder lc = new DefaultLoadControl.Builder();
             if (bufPlay > 0) {
@@ -263,6 +266,22 @@ public class DtvPlayerPlugin extends Plugin {
                     ev.put("text", "");
                     send(ev);
                 }
+                player.setTrackSelectionParameters(b.build());
+            }
+            call.resolve();
+        });
+    }
+
+    /* qualidade: id = versão dentro do grupo de vídeo; -1 volta ao automático */
+    @PluginMethod
+    public void setVideo(PluginCall call) {
+        final int id = (int) num(call, "id", -1);
+        main.post(() -> {
+            if (player != null) {
+                TrackSelectionParameters.Builder b = player.getTrackSelectionParameters().buildUpon();
+                if (id >= 0 && videoGroup != null && id < videoGroup.length)
+                    b.setOverrideForType(new TrackSelectionOverride(videoGroup.getMediaTrackGroup(), id));
+                else b.clearOverridesOfType(C.TRACK_TYPE_VIDEO);
                 player.setTrackSelectionParameters(b.build());
             }
             call.resolve();
@@ -398,13 +417,29 @@ public class DtvPlayerPlugin extends Plugin {
     private void sendTracks(Tracks tracks) {
         audioGroups.clear();
         textGroups.clear();
+        videoGroup = null;
         JSArray audio = new JSArray();
         JSArray text = new JSArray();
+        JSArray video = new JSArray();
         int a = -1, t = -1;
         for (Tracks.Group g : tracks.getGroups()) {
             int type = g.getType();
-            if (type != C.TRACK_TYPE_AUDIO && type != C.TRACK_TYPE_TEXT) continue;
             if (!g.isSupported()) continue;
+            if (type == C.TRACK_TYPE_VIDEO) {
+                if (videoGroup != null || g.length < 2) continue;
+                videoGroup = g;
+                for (int i = 0; i < g.length; i++) {
+                    if (!g.isTrackSupported(i)) continue;
+                    Format vf = g.getTrackFormat(i);
+                    JSObject v = new JSObject();
+                    v.put("id", i);
+                    v.put("h", vf.height == Format.NO_VALUE ? 0 : vf.height);
+                    v.put("br", vf.bitrate == Format.NO_VALUE ? 0 : vf.bitrate);
+                    video.put(v);
+                }
+                continue;
+            }
+            if (type != C.TRACK_TYPE_AUDIO && type != C.TRACK_TYPE_TEXT) continue;
             Format f = g.getTrackFormat(0);
             JSObject o = new JSObject();
             o.put("lang", f.language == null ? "" : f.language);
@@ -426,6 +461,7 @@ public class DtvPlayerPlugin extends Plugin {
         JSObject ev = event("tracks");
         ev.put("audio", audio);
         ev.put("text", text);
+        ev.put("video", video);
         ev.put("a", a);
         ev.put("t", t);
         send(ev);

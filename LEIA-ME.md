@@ -178,13 +178,22 @@ Nos botões flutuantes de filmes e séries, o botão **1x** abre o menu de veloc
 - **TV Samsung (AVPlay):** até 2x o vídeo anda na velocidade exata. Acima disso a TV usa o avanço rápido dela (pula de quadro-chave em quadro-chave), então 3x, 4x e 5x são aproximados, e o som pode ficar mudo fora de 1x conforme o modelo.
 - No AVPlay o pulo (◀ ▶, barra de tempo) é ignorado fora de 1x; o app volta a 1x por um instante, pula e devolve a velocidade.
 
+## Qualidade e versão
+
+Dois botões a mais nos botões flutuantes, só quando fazem sentido:
+
+- **Qualidade** (mostra **Auto** ou a escolhida, ex.: **720p**): aparece em vídeos HLS/DASH com mais de uma qualidade, também na TV ao vivo. O menu lista **Automático** (com a que está tocando) e cada qualidade com resolução e bitrate (ex.: 720p · 2.1 Mbps). Filmes em MKV/MP4 são um arquivo com uma qualidade só, então o botão não aparece neles.
+  - A escolha vale para o vídeo atual (também na reconexão automática); um vídeo novo começa no automático.
+  - **TV Samsung (AVPlay):** a TV só aceita a qualidade ao abrir o vídeo, então ele reabre no mesmo ponto (uns segundos de carregamento). A TV só informa a resolução da qualidade que está tocando; as outras aparecem pelo bitrate até tocarem uma vez.
+- **Versão** (mostra a marca da cópia, ex.: **8K**): aparece quando o mesmo filme está mais de uma vez na lista, com uma marca no começo do nome (**8K - Filme (2006)**, **EN - Filme (2006)**, **[FR] Filme**…), ou quando há Dublado e Legendado agrupados. Trocar continua do mesmo ponto e na mesma velocidade, por exemplo quando a cópia 8K não abre ou trava. O progresso fica no filme que foi aberto.
+
 ## Áudio e legendas
 
 As faixas de áudio e legenda vêm de dentro do próprio vídeo (MKV, MP4, HLS ou TS), não da API do Xtream. O app pergunta ao player quais existem:
 
 - O botão de **áudio** só aparece se houver mais de uma faixa; o de **legendas**, se houver pelo menos uma.
 - **TV ao vivo:** os botões ficam na barra junto com as resoluções e o formato da tela (◀ ▶ para escolher, OK para abrir).
-- **Filmes e séries:** **▼** abre os botões flutuantes (áudio, legendas, velocidade, formato); ◀ ▶ escolhem, OK abre o menu, ▲ ou Voltar fecham. **▲** continua sendo a barra de tempo e **OK** pausa.
+- **Filmes e séries:** **▼** abre os botões flutuantes (versão, áudio, legendas, qualidade, velocidade, formato); ◀ ▶ escolhem, OK abre o menu, ▲ ou Voltar fecham. **▲** continua sendo a barra de tempo e **OK** pausa.
 - O idioma escolhido fica salvo: nos próximos vídeos o app já seleciona o mesmo áudio e a mesma legenda, se existirem.
 - Na demonstração, o filme "Exemplo: legendas (Apple)" tem várias legendas e "Exemplo: 4 áudios (Gcore)" tem 4 faixas de áudio (os dois em Lançamentos).
 

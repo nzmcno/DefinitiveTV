@@ -105,6 +105,7 @@ var Player = (function () {
     }
     trk.audio = labelTracks(audio, true); trk.text = labelTracks(text, false);
     trk.a = Math.min(a, Math.max(0, audio.length - 1)); trk.t = t < text.length ? t : -1;
+    readQualities();
   }
   function selectAudio(i, save) {
     var x = trk.audio[i]; if (!x) return;
@@ -143,6 +144,75 @@ var Player = (function () {
       selectText(want, false);
     }
   }
+  /* ---------- qualidade: só em HLS/DASH com várias versões (um arquivo mkv/mp4 tem uma só) ---------- */
+  /* list: [{ id, br, h }] do maior bitrate para o menor; want: bitrate escolhido (0 = automático).
+     O AVPlay só aceita a escolha antes de abrir o vídeo e, com ela, informa só o bitrate escolhido:
+     a lista fica guardada enquanto o vídeo for o mesmo. done: escolha já aplicada nesta abertura;
+     hs: resolução de cada bitrate (o AVPlay só diz a da que está tocando, então ela vai sendo guardada) */
+  var qual = { list: [], want: 0, done: false, hs: {} };
+  function rateLabel(br) { return br >= 1e6 ? (br / 1e6).toFixed(1) + ' Mbps' : Math.round(br / 1000) + ' kbps'; }
+  function setQualList(l) {
+    var seen = {}, out = [];
+    l.sort(function (a, b) { return b.br - a.br || b.h - a.h; });
+    l.forEach(function (x) { var k = x.br + '/' + x.h; if ((x.br > 0 || x.h > 0) && !seen[k]) { seen[k] = 1; out.push(x); } });
+    qual.list = out.length > 1 ? out : [];
+  }
+  /* a versão da lista mais perto da escolhida (na reconexão o servidor pode mudar um pouco a lista) */
+  function wantIdx() {
+    var best = -1, d = Infinity;
+    for (var i = 0; i < qual.list.length; i++) { var x = Math.abs(qual.list[i].br - qual.want); if (x < d) { d = x; best = i; } }
+    return best;
+  }
+  function readQualities() {
+    if (av) {
+      if (qual.want && qual.list.length) return; /* com uma escolhida o AVPlay só mostra ela */
+      var s = ''; try { s = String(av.getStreamingProperty('AVAILABLE_BITRATE') || ''); } catch (e) {}
+      setQualList(s.split(/[^0-9]+/).map(function (x) { return { id: +x, br: +x, h: qual.hs[+x] || 0 }; }));
+      return;
+    }
+    if (nat) setQualList(((ns.tracks || {}).video || []).map(function (x) { return { id: x.id, br: x.br || 0, h: x.h || 0 }; }));
+    else if (hls) setQualList((hls.levels || []).map(function (l, i) { return { id: i, br: l.bitrate || 0, h: l.height || 0 }; }));
+    else qual.list = [];
+    /* reconexão: o player novo começa no automático, então a escolha é aplicada de novo */
+    if (qual.want && !qual.done && qual.list.length) {
+      qual.done = true;
+      var x = qual.list[wantIdx()];
+      if (nat) nat.setVideo({ id: x.id }).catch(noop); else if (hls) hls.currentLevel = x.id;
+    }
+  }
+  function setQuality(i) {
+    var x = qual.list[i];
+    if (!url || (i >= 0 && !x)) return false;
+    qual.want = x ? x.br : 0; qual.done = true;
+    try {
+      if (hls) hls.currentLevel = x ? x.id : -1;
+      else if (nat) nat.setVideo({ id: x ? x.id : -1 }).catch(noop);
+      else if (av) reload(); /* reabre no mesmo ponto com a nova escolha */
+      else return false;
+    } catch (e) { return false; }
+    return true;
+  }
+  /* list: [{ label: '720p · 2.1 Mbps', short: '720p' }]; cur: escolhida (-1 = automático); playing: a que está tocando (-1 = não se sabe) */
+  function qualities() {
+    var list = qual.list, cur = -1, playing = -1, br = 0, h = 0;
+    if (!list.length) return { list: [], cur: -1, playing: -1 };
+    try {
+      if (hls) { var l = hls.levels[hls.currentLevel]; if (l) { br = l.bitrate; h = l.height; } }
+      else if (av) {
+        var cs = av.getCurrentStreamInfo() || [];
+        for (var j = 0; j < cs.length; j++) if (cs[j].type === 'VIDEO') { var ex = parseExtra(cs[j].extra_info); br = +ex.Bit_rate || 0; h = +ex.Height || 0; }
+      }
+    } catch (e) {}
+    for (var i = 0; i < list.length; i++) {
+      if (qual.want && list[i].br === qual.want) cur = i;
+      if (br && list[i].br === br) { playing = i; if (h > 0 && !list[i].h) list[i].h = qual.hs[br] = h; }
+    }
+    return {
+      list: list.map(function (x) { return { label: (x.h ? x.h + 'p' : '') + (x.h && x.br ? ' · ' : '') + (x.br ? rateLabel(x.br) : ''), short: x.h ? x.h + 'p' : rateLabel(x.br) }; }),
+      cur: cur, playing: playing
+    };
+  }
+
   var trkT = null;
   function tracksChanged() {
     clearTimeout(trkT);
@@ -291,12 +361,13 @@ var Player = (function () {
   function play(u, opts) {
     retries = 0;
     speed = opts && !opts.live && SPEEDS.indexOf(opts.speed) >= 0 ? opts.speed : 1;
+    qual = { list: [], want: 0, done: false, hs: {} };
     playInternal(u, opts);
   }
   function playInternal(u, opts) {
     opts = opts || {};
     stop(true);
-    url = u; paused = false; curOpts = opts;
+    url = u; paused = false; curOpts = opts; qual.done = false;
     started = false; lastMs = -1; lastProg = Date.now(); playingSince = 0;
     emit('buffering', true);
     if (av) playNative(u, opts); else if (nat) playNat(u, opts); else playHtml(u, opts);
@@ -323,6 +394,8 @@ var Player = (function () {
         try { av.setBufferingParam('PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', bp.play); } catch (e) {}
         try { av.setBufferingParam('PLAYER_BUFFER_FOR_RESUME', 'PLAYER_BUFFER_SIZE_IN_SECOND', bp.resume); } catch (e) {}
       }
+      /* qualidade escolhida: também só no IDLE (no meio do vídeo o AVPlay aceita e ignora) */
+      if (qual.want) { try { av.setStreamingProperty('ADAPTIVE_INFO', 'BITRATES=' + qual.want + '~' + qual.want + '|STARTBITRATE=' + qual.want); } catch (e) {} qual.done = true; }
       av.prepareAsync(function () {
         if (url !== u) return;
         /* a velocidade entra depois do pulo inicial: fora de 1x o AVPlay ignora o seekTo */
@@ -494,6 +567,9 @@ var Player = (function () {
   api.speeds = function () { return SPEEDS.slice(); };
   api.speed = function () { return speed; };
   api.setSpeed = setSpeed;
+  /* qualidade (HLS/DASH): lista com a escolhida e a que está tocando; i = -1 volta ao automático */
+  api.qualities = qualities;
+  api.setQuality = setQuality;
   api.time = time;
   api.duration = duration;
   api.current = function () { return url; };

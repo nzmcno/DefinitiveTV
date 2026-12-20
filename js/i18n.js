@@ -400,7 +400,11 @@ var I18N = (function () {
     "Marcar / desmarcar",
     "Salvar alterações?",
     "Não salvar",
-    "Categorias salvas"
+    "Categorias salvas",
+    "Qualidade",
+    "Qualidade: {0}",
+    "Versão: {0}",
+    "Auto"
   ];
   var DATA = {}; 
   DATA.en = [
@@ -802,7 +806,11 @@ var I18N = (function () {
     "Check / uncheck",
     "Save changes?",
     "Don't save",
-    "Categories saved"
+    "Categories saved",
+    "Quality",
+    "Quality: {0}",
+    "Version: {0}",
+    "Auto"
   ];
   DATA.es = [
     "TV en vivo",
@@ -1203,7 +1211,11 @@ var I18N = (function () {
     "Marcar / desmarcar",
     "¿Guardar los cambios?",
     "No guardar",
-    "Categorías guardadas"
+    "Categorías guardadas",
+    "Calidad",
+    "Calidad: {0}",
+    "Versión: {0}",
+    "Auto"
   ];
   DATA.fr = [
     "TV en direct",
@@ -1604,7 +1616,11 @@ var I18N = (function () {
     "Cocher / décocher",
     "Enregistrer les modifications ?",
     "Ne pas enregistrer",
-    "Catégories enregistrées"
+    "Catégories enregistrées",
+    "Qualité",
+    "Qualité : {0}",
+    "Version : {0}",
+    "Auto"
   ];
   DATA.de = [
     "Live-TV",
@@ -2005,7 +2021,11 @@ var I18N = (function () {
     "An- / abwählen",
     "Änderungen speichern?",
     "Nicht speichern",
-    "Kategorien gespeichert"
+    "Kategorien gespeichert",
+    "Qualität",
+    "Qualität: {0}",
+    "Version: {0}",
+    "Auto"
   ];
   DATA.it = [
     "TV in diretta",
@@ -2406,7 +2426,11 @@ var I18N = (function () {
     "Seleziona / deseleziona",
     "Salvare le modifiche?",
     "Non salvare",
-    "Categorie salvate"
+    "Categorie salvate",
+    "Qualità",
+    "Qualità: {0}",
+    "Versione: {0}",
+    "Auto"
   ];
   DATA.ru = [
     "ТВ онлайн",
@@ -2807,7 +2831,11 @@ var I18N = (function () {
     "Отметить / снять",
     "Сохранить изменения?",
     "Не сохранять",
-    "Категории сохранены"
+    "Категории сохранены",
+    "Качество",
+    "Качество: {0}",
+    "Версия: {0}",
+    "Авто"
   ];
   DATA.zh = [
     "电视直播",
@@ -3208,7 +3236,11 @@ var I18N = (function () {
     "勾选 / 取消",
     "保存更改？",
     "不保存",
-    "分类已保存"
+    "分类已保存",
+    "画质",
+    "画质：{0}",
+    "版本：{0}",
+    "自动"
   ];
   DATA.ja = [
     "ライブTV",
@@ -3609,7 +3641,11 @@ var I18N = (function () {
     "選択 / 解除",
     "変更を保存しますか？",
     "保存しない",
-    "カテゴリを保存しました"
+    "カテゴリを保存しました",
+    "画質",
+    "画質：{0}",
+    "バージョン：{0}",
+    "自動"
   ];
   DATA.ko = [
     "실시간 TV",
@@ -4010,7 +4046,11 @@ var I18N = (function () {
     "선택 / 해제",
     "변경 사항을 저장할까요?",
     "저장 안 함",
-    "카테고리를 저장했습니다"
+    "카테고리를 저장했습니다",
+    "화질",
+    "화질: {0}",
+    "버전: {0}",
+    "자동"
   ];
   DATA.ar = [
     "البث المباشر",
@@ -4411,7 +4451,11 @@ var I18N = (function () {
     "تحديد / إلغاء التحديد",
     "حفظ التغييرات؟",
     "عدم الحفظ",
-    "تم حفظ الفئات"
+    "تم حفظ الفئات",
+    "الجودة",
+    "الجودة: {0}",
+    "الإصدار: {0}",
+    "تلقائي"
   ];
   DATA.hi = [
     "लाइव टीवी",
@@ -4812,7 +4856,11 @@ var I18N = (function () {
     "चुनें / हटाएँ",
     "बदलाव सेव करें?",
     "सेव न करें",
-    "श्रेणियाँ सेव हो गईं"
+    "श्रेणियाँ सेव हो गईं",
+    "क्वालिटी",
+    "क्वालिटी: {0}",
+    "वर्ज़न: {0}",
+    "ऑटो"
   ];
   DATA.bn = [
     "লাইভ টিভি",
@@ -5213,7 +5261,11 @@ var I18N = (function () {
     "নির্বাচন / বাদ",
     "পরিবর্তন সেভ করবেন?",
     "সেভ করবেন না",
-    "ক্যাটাগরি সেভ হয়েছে"
+    "ক্যাটাগরি সেভ হয়েছে",
+    "কোয়ালিটি",
+    "কোয়ালিটি: {0}",
+    "ভার্সন: {0}",
+    "অটো"
   ];
   DATA.id = [
     "TV Langsung",
@@ -5614,7 +5666,11 @@ var I18N = (function () {
     "Centang / hapus centang",
     "Simpan perubahan?",
     "Jangan simpan",
-    "Kategori disimpan"
+    "Kategori disimpan",
+    "Kualitas",
+    "Kualitas: {0}",
+    "Versi: {0}",
+    "Otomatis"
   ];
   DATA.tr = [
     "Canlı TV",
@@ -6015,7 +6071,11 @@ var I18N = (function () {
     "İşaretle / kaldır",
     "Değişiklikler kaydedilsin mi?",
     "Kaydetme",
-    "Kategoriler kaydedildi"
+    "Kategoriler kaydedildi",
+    "Kalite",
+    "Kalite: {0}",
+    "Sürüm: {0}",
+    "Otomatik"
   ];
 
   function supported(c) { if (c === 'pt') return true; for (var i = 1; i < LANGS.length; i++) if (LANGS[i][0] === c) return true; return false; }

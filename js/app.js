@@ -1245,6 +1245,26 @@
     return res;
   }
   function itemIds(it) { return it.group ? it.variants.map(function (v) { return v.item.id; }) : [it.id]; }
+  /* ---------- outras cópias do mesmo filme na lista ("8K - Filme (2006)", "EN - Filme (2006)", "[FR] Filme") ---------- */
+  var TAG_RE = /^\s*((?=[A-Z0-9+&.\-]*[A-Z])[A-Z0-9][A-Z0-9+&.\-]{0,9})\s*[-|]\s+(\S.*)$/;
+  var TAG_RE2 = /^\s*[\[|]\s*((?=[A-Z0-9+&.\- ]*[A-Z])[A-Z0-9][A-Z0-9+&.\- ]{0,9}?)\s*[\]|]\s*[-:|]?\s*(\S.*)$/;
+  function copyTag(name) {
+    var n = String(name || '').trim(), m = TAG_RE2.exec(n) || TAG_RE.exec(n);
+    return m ? { tag: m[1].trim(), base: m[2].trim() } : { tag: '', base: n };
+  }
+  /* mesmo nome depois da marca. O teste com o fim do nome (sem montar textos) deixa a busca em ~190 mil filmes leve */
+  function copiesOf(it) {
+    var d = S.cache.vod, out = [];
+    if (!d || !it || !it.name) return out;
+    var me = copyTag(it.name), key = norm(me.base);
+    var re = new RegExp(me.base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$', 'i');
+    for (var i = 0; i < d.items.length; i++) {
+      var x = d.items[i];
+      if (x === it || (!(x.locked && !S.unlocked) && re.test(x.name) && norm(copyTag(x.name).base) === key)) out.push(x);
+    }
+    if (out.indexOf(it) < 0) out.unshift(it);
+    return out;
+  }
   /* linha "Versão: Dublado | Legendado" nas telas de detalhes */
   function versionRow(params) {
     var g = params.group; if (!g) return null;
@@ -1509,7 +1529,27 @@
     var vrow = versionRow(params); if (vrow) col.appendChild(vrow);
     var row = h('div', 'detail-buttons'); row.setAttribute('data-zone', 'row');
     var key = 'vod:' + it.id, pr = Store.getProgress(pid, key), url = S.provider.vodUrl(it, info);
-    function start(at) { PlayerUI.openVod({ title: title + (ver && params.group.variants.length > 1 ? '  ·  ' + ver.label : (ver && ver.leg ? '  ·  ' + tr('Legendado') : '')), url: url, startAt: at, progressKey: key, onClose: function () { render(); } }); }
+    /* versões para trocar no player: Dublado/Legendado agrupados ou, sem isso, as outras cópias da lista (8K, EN, FR…).
+       O progresso continua no filme aberto aqui */
+    function versions() {
+      var vs = [], base = params.group ? title : copyTag(title).base, seen = {}, n = {};
+      if (params.group) params.group.variants.forEach(function (v) { vs.push({ item: v.item, label: v.label, short: v.label }); });
+      else copiesOf(it).forEach(function (x) {
+        var c = copyTag(x.name), ext = String(x.ext || '').toUpperCase();
+        vs.push({ item: x, label: (c.tag || c.base) + (ext ? ' · ' + ext : ''), short: c.tag || tr('Versão') });
+      });
+      if (vs.length < 2) return null;
+      vs.forEach(function (v) { seen[v.label] = (seen[v.label] || 0) + 1; });
+      return vs.map(function (v) {
+        if (seen[v.label] > 1) { n[v.label] = (n[v.label] || 0) + 1; v.label += ' ' + n[v.label]; }
+        return { label: v.label, short: v.short, cur: v.item === it, title: base + '  ·  ' + v.label, url: S.provider.vodUrl(v.item, v.item === it ? info : null) };
+      });
+    }
+    function start(at) {
+      var vs = versions(), vi = 0;
+      if (vs) for (var i = 0; i < vs.length; i++) if (vs[i].cur) vi = i;
+      PlayerUI.openVod({ title: title + (ver && params.group.variants.length > 1 ? '  ·  ' + ver.label : (ver && ver.leg ? '  ·  ' + tr('Legendado') : '')), url: url, startAt: at, progressKey: key, versions: vs, vi: vi, onClose: function () { render(); } });
+    }
     if (pr && !pr.done && pr.pos > 30000) {
       var bc = h('div', 'btn btn-primary focusable', ICON.play + tr('Continuar de {0}', fmtTime(pr.pos))); bc._onEnter = function () { start(pr.pos); };
       var bs = h('div', 'btn focusable', tr('Do início')); bs._onEnter = function () { start(0); };
@@ -2520,16 +2560,19 @@
       if (o.onChange) o.onChange(o.idx, o.vi);
     }
     /* barra de opções da tela cheia.
-       Ao vivo: resoluções + (áudio) + (legendas) + formato. Filmes/séries: (áudio) + (legendas) + velocidade + formato.
-       Áudio só aparece com mais de uma faixa; legendas só se o vídeo tiver alguma. */
+       Ao vivo: resoluções + (áudio) + (legendas) + (qualidade) + formato. Filmes/séries: (versão) + (áudio) + (legendas) + (qualidade) + velocidade + formato.
+       Versão só com outra cópia do filme; áudio só com mais de uma faixa; legendas só se o vídeo tiver alguma;
+       qualidade só em HLS/DASH com mais de uma (filmes em mkv/mp4 têm uma só). */
     function tbItems() {
       var items = [], tk = Player.tracks();
       if (mode === 'live') {
         var item = o.list[o.idx];
         if (item.group) item.variants.forEach(function (v, i) { items.push({ type: 'res', i: i, label: v.label }); });
       }
+      if (mode === 'vod' && o.versions) items.push({ type: 'ver' });
       if (tk.audio.length > 1) items.push({ type: 'audio' });
       if (tk.text.length) items.push({ type: 'subs' });
+      if (Player.qualities().list.length) items.push({ type: 'quality' });
       if (mode === 'live' && fmtAvail()) items.push({ type: 'fmt' });
       if (mode === 'vod') items.push({ type: 'speed' });
       items.push({ type: 'aspect' });
@@ -2541,18 +2584,19 @@
     function tbType() { var it = tbItems()[tb.idx]; return it ? it.type : null; }
     function renderToolbar() {
       var box = q('.pui-toolbar'); if (!box) return;
-      var items = tbItems(), tk = Player.tracks(), right = false;
+      var items = tbItems(), tk = Player.tracks(), ql = Player.qualities(), right = false;
       if (tb.idx >= items.length) tb.idx = items.length - 1;
       if (tb.idx < 0) tb.idx = 0;
       tb.last = items[tb.idx];
       box.innerHTML = '';
       items.forEach(function (it, i) {
-        var opt = it.type === 'audio' || it.type === 'subs' || it.type === 'fmt' || it.type === 'speed' || it.type === 'aspect';
+        var opt = it.type !== 'res' && it.type !== 'pause', text = it.type === 'fmt' || it.type === 'speed' || it.type === 'quality' || it.type === 'ver';
         var own = it.type === 'fmt' ? S.provider.chFormat(curCh().id) : null;
         var cls = 'pui-tb-item' + (opt ? ' pui-tb-icon' : '') + (opt && !right ? ' pui-tb-first' : '') +
-          (it.type === 'res' && it.i === o.vi ? ' on' : '') + (it.type === 'subs' && tk.t >= 0 ? ' on' : '') + (own ? ' on' : '') + (it.type === 'speed' && Player.speed() !== 1 ? ' on' : '') + (it.type === 'fmt' || it.type === 'speed' ? ' pui-tb-fmt' : '') + (i === tb.idx && (mode !== 'vod' || opts || IS_TOUCH) ? ' focused' : '');
+          (it.type === 'res' && it.i === o.vi ? ' on' : '') + (it.type === 'subs' && tk.t >= 0 ? ' on' : '') + (own ? ' on' : '') + (it.type === 'speed' && Player.speed() !== 1 ? ' on' : '') + (it.type === 'quality' && ql.cur >= 0 ? ' on' : '') + (text ? ' pui-tb-fmt' : '') + (i === tb.idx && (mode !== 'vod' || opts || IS_TOUCH) ? ' focused' : '');
         if (opt) right = true;
         var html = it.type === 'fmt' ? (own || fmtDefault()).toUpperCase() : it.type === 'speed' ? speedLabel(Player.speed()) : it.type === 'aspect' ? ICON.aspect : it.type === 'audio' ? ICON.audio : it.type === 'subs' ? ICON.subs :
+          it.type === 'quality' ? esc(ql.cur >= 0 ? ql.list[ql.cur].short : tr('Auto')) : it.type === 'ver' ? esc(o.versions[o.vi].short) :
           it.type === 'pause' ? (Player.isPaused() ? ICON.play : ICON.pause) : esc(it.label);
         box.appendChild(h('div', cls, html));
       });
@@ -2567,6 +2611,8 @@
       if (it.type === 'subs') { openPop('subs'); return; }
       if (it.type === 'fmt') { openPop('fmt'); return; }
       if (it.type === 'speed') { openPop('speed'); return; }
+      if (it.type === 'quality') { openPop('quality'); return; }
+      if (it.type === 'ver') { openPop('ver'); return; }
       if (it.type === 'pause') { togglePause(); return; }
       if (it.i === o.vi) return;
       setVariant(it.i);
@@ -2579,7 +2625,7 @@
       toast(tr('Resolução: {0}', item.variants[o.vi].label), 1500);
       if (o.onChange) o.onChange(o.idx, o.vi);
     }
-    /* janelinhas: formato da tela, formato do canal, velocidade, áudio e legendas */
+    /* janelinhas: formato da tela, formato do canal, velocidade, qualidade, versão, áudio e legendas */
     function openPop(kind) {
       var tk = Player.tracks(), items = [], cur = 0, title;
       if (kind === 'aspect') {
@@ -2593,6 +2639,15 @@
       } else if (kind === 'speed') {
         title = tr('Velocidade');
         Player.speeds().forEach(function (v, i) { items.push(speedLabel(v)); if (v === Player.speed()) cur = i; });
+      } else if (kind === 'quality') {
+        /* automático mostra junto a que está tocando agora */
+        title = tr('Qualidade');
+        var ql = Player.qualities();
+        items.push(tr('Automático') + (ql.cur < 0 && ql.playing >= 0 ? '  ·  ' + ql.list[ql.playing].short : ''));
+        ql.list.forEach(function (x) { items.push(x.label); }); cur = ql.cur + 1;
+      } else if (kind === 'ver') {
+        title = tr('Versão');
+        o.versions.forEach(function (v) { items.push(v.label); }); cur = o.vi;
       } else if (kind === 'audio') {
         title = tr('Áudio');
         tk.audio.forEach(function (x) { items.push(x.label); }); cur = tk.a;
@@ -2633,6 +2688,8 @@
           return;
         }
         else if (p.kind === 'speed') { toast(Player.setSpeed(Player.speeds()[i]) ? tr('Velocidade: {0}', p.items[i]) : tr('Velocidade não suportada neste vídeo'), 1500); }
+        else if (p.kind === 'quality') { if (i !== p.cur && Player.setQuality(i - 1)) toast(tr('Qualidade: {0}', i ? p.items[i] : tr('Automático')), 1500); }
+        else if (p.kind === 'ver') { if (i !== o.vi) setVersion(i); }
         else if (p.kind === 'audio') { Player.selectAudio(i); toast(tr('Áudio: {0}', p.items[i]), 1500); }
         else { Player.selectText(i - 1); toast(tr('Legendas: {0}', p.items[i]), 1500); }
         pop = null; paintPop(); renderToolbar(); showUi();
@@ -2694,6 +2751,15 @@
       el.appendChild(h('div', 'pui-spinner spinner'));
       el.appendChild(h('div', 'pui-msg hidden'));
       tickClock();
+    }
+    /* outra cópia do mesmo filme: continua do mesmo ponto e na mesma velocidade */
+    function setVersion(i) {
+      var v = o.versions[i], at = Player.time() || lastPos;
+      save(false);
+      o.vi = i; o.url = v.url; o.title = v.title;
+      var t = q('.pui-title'); if (t) t.textContent = o.title;
+      Player.play(o.url, { startAt: at, speed: Player.speed() });
+      toast(tr('Versão: {0}', v.label), 1500);
     }
     function updateBar() {
       if (mode !== 'vod' || !on) return;
@@ -2777,7 +2843,7 @@
         /* faixas mudaram: redesenha a barra mantendo o foco no mesmo botão */
         var was = tb.last, its = tbItems();
         if (was) for (var ti = 0; ti < its.length; ti++) if (its[ti].type === was.type && (was.type !== 'res' || its[ti].i === was.i)) { tb.idx = ti; break; }
-        renderToolbar(); if (pop && pop.kind !== 'aspect' && pop.kind !== 'speed') { pop = null; paintPop(); }
+        renderToolbar(); if (pop && pop.kind !== 'aspect' && pop.kind !== 'speed' && pop.kind !== 'ver') { pop = null; paintPop(); }
       }
       else if (ev === 'subtitle') { showSub(data); }
       else if (ev === 'reconnecting') {

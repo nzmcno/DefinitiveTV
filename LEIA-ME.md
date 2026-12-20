@@ -186,12 +186,14 @@ Dois botões a mais nos botões flutuantes, só quando fazem sentido:
   - A escolha vale para o vídeo atual (também na reconexão automática); um vídeo novo começa no automático.
   - **TV Samsung (AVPlay):** a TV só aceita a qualidade ao abrir o vídeo, então ele reabre no mesmo ponto (uns segundos de carregamento). A TV só informa a resolução da qualidade que está tocando; as outras aparecem pelo bitrate até tocarem uma vez.
 - **Versão** (mostra a marca da cópia, ex.: **8K**): aparece quando o mesmo filme está mais de uma vez na lista, com uma marca no começo do nome (**8K - Filme (2006)**, **EN - Filme (2006)**, **[FR] Filme**…), ou quando há Dublado e Legendado agrupados. Trocar continua do mesmo ponto e na mesma velocidade, por exemplo quando a cópia 8K não abre ou trava. O progresso fica no filme que foi aberto.
+  - Ao lado de cada cópia aparecem a resolução e o bitrate que o servidor Xtream informa (ex.: **8K · MKV · 63 Mbps**, **EN · MKV · 752 kbps**), pedidos ao abrir o menu, uma vez por filme. Cópias sem essa informação ficam só com o nome.
 
 ## Áudio e legendas
 
 As faixas de áudio e legenda vêm de dentro do próprio vídeo (MKV, MP4, HLS ou TS), não da API do Xtream. O app pergunta ao player quais existem:
 
 - O botão de **áudio** só aparece se houver mais de uma faixa; o de **legendas**, se houver pelo menos uma.
+- O nome de cada faixa vem do próprio arquivo. **TV Samsung (AVPlay):** o player só informa o idioma, então aparece o nome dele (English, Türkçe, Български…). **Android:** também o nome da faixa, quando há (ex.: English · SDH). Faixa sem idioma no arquivo aparece como Faixa 1, Faixa 2…
 - **TV ao vivo:** os botões ficam na barra junto com as resoluções e o formato da tela (◀ ▶ para escolher, OK para abrir).
 - **Filmes e séries:** **▼** abre os botões flutuantes (versão, áudio, legendas, qualidade, velocidade, formato); ◀ ▶ escolhem, OK abre o menu, ▲ ou Voltar fecham. **▲** continua sendo a barra de tempo e **OK** pausa.
 - O idioma escolhido fica salvo: nos próximos vídeos o app já seleciona o mesmo áudio e a mesma legenda, se existirem.

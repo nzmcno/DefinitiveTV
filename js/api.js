@@ -115,7 +115,10 @@ var Api = (function () {
         rating: parseFloat(i.rating) || item.rating || 0,
         cast: str(i.cast || i.actors),
         director: str(i.director),
-        ext: str(m.container_extension || item.ext || 'mp4')
+        ext: str(m.container_extension || item.ext || 'mp4'),
+        /* bitrate em kbps e altura do vídeo, quando o servidor informa (0 = não se sabe) */
+        bitrate: parseInt(i.bitrate, 10) || 0,
+        height: parseInt((i.video || {}).height, 10) || 0
       };
     });
   };

@@ -1265,6 +1265,16 @@
     if (out.indexOf(it) < 0) out.unshift(it);
     return out;
   }
+  /* bitrate (kbps) e altura de uma cópia, como o servidor informa (Xtream: get_vod_info).
+     Um pedido por filme enquanto o app estiver aberto; info: dados que já se tem do filme */
+  var copyMeta = {};
+  function copyInfo(item, info) {
+    var k = S.profile.id + ':' + item.id;
+    if (!copyMeta[k]) copyMeta[k] = (info ? Promise.resolve(info) : S.provider.vodInfo(item)).then(function (i) {
+      return { br: i.bitrate || 0, h: i.height || 0 };
+    }, function () { delete copyMeta[k]; return null; });
+    return copyMeta[k];
+  }
   /* linha "Versão: Dublado | Legendado" nas telas de detalhes */
   function versionRow(params) {
     var g = params.group; if (!g) return null;
@@ -1542,7 +1552,8 @@
       vs.forEach(function (v) { seen[v.label] = (seen[v.label] || 0) + 1; });
       return vs.map(function (v) {
         if (seen[v.label] > 1) { n[v.label] = (n[v.label] || 0) + 1; v.label += ' ' + n[v.label]; }
-        return { label: v.label, short: v.short, cur: v.item === it, title: base + '  ·  ' + v.label, url: S.provider.vodUrl(v.item, v.item === it ? info : null) };
+        return { label: v.label, short: v.short, cur: v.item === it, title: base + '  ·  ' + v.label, url: S.provider.vodUrl(v.item, v.item === it ? info : null),
+          load: function () { return copyInfo(v.item, v.item === it ? info : null); } };
       });
     }
     function start(at) {
@@ -2647,7 +2658,8 @@
         ql.list.forEach(function (x) { items.push(x.label); }); cur = ql.cur + 1;
       } else if (kind === 'ver') {
         title = tr('Versão');
-        o.versions.forEach(function (v) { items.push(v.label); }); cur = o.vi;
+        o.versions.forEach(function (v) { items.push(verLabel(v)); }); cur = o.vi;
+        loadVerInfo();
       } else if (kind === 'audio') {
         title = tr('Áudio');
         tk.audio.forEach(function (x) { items.push(x.label); }); cur = tk.a;
@@ -2658,6 +2670,20 @@
       }
       pop = { kind: kind, title: title, items: items, cur: cur, sel: cur };
       paintPop();
+    }
+    /* menu de versões: resolução e bitrate de cada cópia ao lado do nome, pedidos ao abrir o menu (uma vez por cópia) */
+    function verLabel(v) { return v.label + (v.extra || ''); }
+    function loadVerInfo() {
+      var vs = o.versions;
+      vs.forEach(function (v, i) {
+        if (v.extra != null || !v.load) return;
+        v.extra = '';
+        v.load().then(function (m) {
+          if (!m || (!m.br && !m.h)) return;
+          v.extra = (m.h ? ' · ' + m.h + 'p' : '') + (m.br ? ' · ' + Player.rateLabel(m.br * 1000) : '');
+          if (pop && pop.kind === 'ver' && o.versions === vs) { pop.items[i] = verLabel(v); paintPop(); }
+        });
+      });
     }
     function paintPop() {
       var old = q('.pui-pop'); if (old) old.parentNode.removeChild(old);

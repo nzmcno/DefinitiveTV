@@ -30,21 +30,36 @@ var Player = (function () {
     nl: 'Nederlands', dut: 'Nederlands', nld: 'Nederlands', pl: 'Polski', pol: 'Polski', sv: 'Svenska', swe: 'Svenska',
     da: 'Dansk', dan: 'Dansk', no: 'Norsk', nor: 'Norsk', fi: 'Suomi', fin: 'Suomi', el: 'Ελληνικά', gre: 'Ελληνικά', ell: 'Ελληνικά',
     he: 'עברית', heb: 'עברית', cs: 'Čeština', cze: 'Čeština', ces: 'Čeština', hu: 'Magyar', hun: 'Magyar', ro: 'Română', rum: 'Română', ron: 'Română',
-    uk: 'Українська', ukr: 'Українська', th: 'ไทย', tha: 'ไทย', vi: 'Tiếng Việt', vie: 'Tiếng Việt'
+    uk: 'Українська', ukr: 'Українська', th: 'ไทย', tha: 'ไทย', vi: 'Tiếng Việt', vie: 'Tiếng Việt',
+    bg: 'Български', bul: 'Български', sq: 'Shqip', alb: 'Shqip', sqi: 'Shqip', ku: 'Kurdî', kur: 'Kurdî', ckb: 'کوردی',
+    is: 'Íslenska', ice: 'Íslenska', isl: 'Íslenska', sr: 'Srpski', srp: 'Srpski', scc: 'Srpski', hr: 'Hrvatski', hrv: 'Hrvatski', scr: 'Hrvatski',
+    bs: 'Bosanski', bos: 'Bosanski', mk: 'Македонски', mac: 'Македонски', mkd: 'Македонски', sl: 'Slovenščina', slv: 'Slovenščina',
+    sk: 'Slovenčina', slo: 'Slovenčina', slk: 'Slovenčina', fa: 'فارسی', per: 'فارسی', fas: 'فارسی', et: 'Eesti', est: 'Eesti',
+    lv: 'Latviešu', lav: 'Latviešu', lt: 'Lietuvių', lit: 'Lietuvių', ms: 'Bahasa Melayu', may: 'Bahasa Melayu', msa: 'Bahasa Melayu',
+    tl: 'Filipino', fil: 'Filipino', tgl: 'Filipino', ur: 'اردو', urd: 'اردو', ca: 'Català', cat: 'Català', eu: 'Euskara', baq: 'Euskara', eus: 'Euskara',
+    gl: 'Galego', glg: 'Galego', nb: 'Norsk bokmål', nob: 'Norsk bokmål', nn: 'Norsk nynorsk', nno: 'Norsk nynorsk',
+    az: 'Azərbaycan', aze: 'Azərbaycan', ka: 'ქართული', geo: 'ქართული', kat: 'ქართული', hy: 'Հայերեն', arm: 'Հայերեն', hye: 'Հայերեն',
+    ta: 'தமிழ்', tam: 'தமிழ்', te: 'తెలుగు', tel: 'తెలుగు', kk: 'Қазақ', kaz: 'Қазақ', uz: "O'zbek", uzb: "O'zbek"
   };
   /* código de idioma "normalizado" (pt, en...) para comparar preferências */
   var LANG_BASE = { por: 'pt', pob: 'pt', eng: 'en', spa: 'es', fre: 'fr', fra: 'fr', ger: 'de', deu: 'de', ita: 'it', jpn: 'ja', kor: 'ko',
     chi: 'zh', zho: 'zh', rus: 'ru', ara: 'ar', hin: 'hi', ben: 'bn', ind: 'id', tur: 'tr', dut: 'nl', nld: 'nl', pol: 'pl', swe: 'sv',
-    dan: 'da', nor: 'no', fin: 'fi', gre: 'el', ell: 'el', heb: 'he', cze: 'cs', ces: 'cs', hun: 'hu', rum: 'ro', ron: 'ro', ukr: 'uk', tha: 'th', vie: 'vi' };
+    dan: 'da', nor: 'no', fin: 'fi', gre: 'el', ell: 'el', heb: 'he', cze: 'cs', ces: 'cs', hun: 'hu', rum: 'ro', ron: 'ro', ukr: 'uk', tha: 'th', vie: 'vi',
+    bul: 'bg', alb: 'sq', sqi: 'sq', kur: 'ku', ice: 'is', isl: 'is', srp: 'sr', scc: 'sr', hrv: 'hr', scr: 'hr', bos: 'bs', mac: 'mk', mkd: 'mk',
+    slv: 'sl', slo: 'sk', slk: 'sk', per: 'fa', fas: 'fa', est: 'et', lav: 'lv', lit: 'lt', may: 'ms', msa: 'ms', fil: 'tl', tgl: 'tl', urd: 'ur',
+    cat: 'ca', baq: 'eu', eus: 'eu', glg: 'gl', nob: 'nb', nno: 'nn', aze: 'az', geo: 'ka', kat: 'ka', arm: 'hy', hye: 'hy', tam: 'ta', tel: 'te',
+    kaz: 'kk', uzb: 'uz' };
   function normLang(c) {
     c = String(c || '').toLowerCase().replace('_', '-');
     if (!c || c === 'und' || c === 'unknown' || c === 'null') return '';
     var b = c.split('-')[0];
     return LANG_BASE[b] || b;
   }
+  /* código conhecido vira o nome do idioma; desconhecido fica como veio: código em maiúsculas (BUL), nome por extenso (English) */
   function langLabel(c) {
-    var k = String(c || '').toLowerCase().replace('_', '-');
-    return LANG_NAMES[k] || LANG_NAMES[k.split('-')[0]] || (k && k !== 'und' ? k.toUpperCase() : '');
+    var k = String(c || '').trim().toLowerCase().replace('_', '-');
+    if (!k || k === 'und' || k === 'unknown' || k === 'null') return '';
+    return LANG_NAMES[k] || LANG_NAMES[k.split('-')[0]] || (/^[a-z]{2,3}(-[a-z0-9]+)?$/.test(k) ? k.toUpperCase() : k.charAt(0).toUpperCase() + k.slice(1));
   }
   function T(s, a) { return typeof tr === 'function' ? tr(s, a) : s.replace('{0}', a); }
   /* monta o texto de cada faixa: idioma + nome + canais (5.1) */
@@ -150,7 +165,7 @@ var Player = (function () {
      a lista fica guardada enquanto o vídeo for o mesmo. done: escolha já aplicada nesta abertura;
      hs: resolução de cada bitrate (o AVPlay só diz a da que está tocando, então ela vai sendo guardada) */
   var qual = { list: [], want: 0, done: false, hs: {} };
-  function rateLabel(br) { return br >= 1e6 ? (br / 1e6).toFixed(1) + ' Mbps' : Math.round(br / 1000) + ' kbps'; }
+  function rateLabel(br) { return br >= 1e7 ? Math.round(br / 1e6) + ' Mbps' : br >= 1e6 ? (br / 1e6).toFixed(1) + ' Mbps' : Math.round(br / 1000) + ' kbps'; }
   function setQualList(l) {
     var seen = {}, out = [];
     l.sort(function (a, b) { return b.br - a.br || b.h - a.h; });
@@ -570,6 +585,7 @@ var Player = (function () {
   /* qualidade (HLS/DASH): lista com a escolhida e a que está tocando; i = -1 volta ao automático */
   api.qualities = qualities;
   api.setQuality = setQuality;
+  api.rateLabel = rateLabel; /* bits/s → "2.1 Mbps", "752 kbps" */
   api.time = time;
   api.duration = duration;
   api.current = function () { return url; };
